@@ -242,7 +242,9 @@ COPY --link --from=models /models/.assets/models/nsfw_1.onnx /models/.assets/mod
 COPY --link --from=models /models/.assets/models/nsfw_2.onnx /models/.assets/models/nsfw_2.hash /workspace/facefusion/.assets/models/
 COPY --link --from=models /models/.assets/models/nsfw_3.onnx /models/.assets/models/nsfw_3.hash /workspace/facefusion/.assets/models/
 
-# Every expected model (.onnx + .hash) is present and non-empty.
+# Every expected model (.onnx + .hash) is present, and every .onnx passes
+# FaceFusion's own hash check (a pod that fails it deletes the model and
+# downloads it again).
 RUN set -eu; \
     cd /workspace/facefusion/.assets/models; \
     for m in hyperswap_1a_256 hyperswap_1b_256 hyperswap_1c_256 \
@@ -257,7 +259,9 @@ RUN set -eu; \
         [ -s "$f" ] || { echo "BAKE INCOMPLETE: $f missing or empty" >&2; exit 1; }; \
       done; \
     done; \
-    echo "model bake verified: $(ls *.onnx | wc -l) onnx files, $(du -sh . | cut -f1) total"
+    cd /workspace/facefusion; \
+    python3 -c 'import glob, sys; from facefusion.hash_helper import validate_hash; bad = [ p for p in sorted(glob.glob(".assets/models/*.onnx")) if not validate_hash(p) ]; sys.exit("BAKE CORRUPT: " + " ".join(bad) + " fail their .hash" if bad else None)'; \
+    echo "model bake verified: $(ls .assets/models/*.onnx | wc -l) onnx files, hashes match, $(du -sh .assets/models | cut -f1) total"
 
 COPY --link --chmod=755 start.sh /usr/local/bin/start.sh
 
