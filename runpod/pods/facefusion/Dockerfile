@@ -51,10 +51,13 @@ RUN wget -q ${A}/models-3.0.0/retinaface_10g.onnx \
 RUN wget -q ${A}/models-3.0.0/scrfd_2.5g.onnx \
       && wget -q ${A}/models-3.0.0/scrfd_2.5g.hash
 
-# Face landmarker (2dfan4) + recognizer (arcface, needed for reference-face
-# selection, the default selector mode).
+# Face landmarkers (2dfan4 = default; hrffa for turned and tilted heads) +
+# recognizer (arcface, needed for reference-face selection, the default
+# selector mode).
 RUN wget -q ${A}/models-3.0.0/2dfan4.onnx \
       && wget -q ${A}/models-3.0.0/2dfan4.hash
+RUN wget -q ${A}/models-3.9.0/hrffa.onnx \
+      && wget -q ${A}/models-3.9.0/hrffa.hash
 RUN wget -q ${A}/models-3.0.0/arcface_w600k_r50.onnx \
       && wget -q ${A}/models-3.0.0/arcface_w600k_r50.hash
 
@@ -225,6 +228,7 @@ COPY --link --from=models /models/.assets/models/yoloface_8n.onnx /models/.asset
 COPY --link --from=models /models/.assets/models/retinaface_10g.onnx /models/.assets/models/retinaface_10g.hash /workspace/facefusion/.assets/models/
 COPY --link --from=models /models/.assets/models/scrfd_2.5g.onnx /models/.assets/models/scrfd_2.5g.hash /workspace/facefusion/.assets/models/
 COPY --link --from=models /models/.assets/models/2dfan4.onnx /models/.assets/models/2dfan4.hash /workspace/facefusion/.assets/models/
+COPY --link --from=models /models/.assets/models/hrffa.onnx /models/.assets/models/hrffa.hash /workspace/facefusion/.assets/models/
 COPY --link --from=models /models/.assets/models/arcface_w600k_r50.onnx /models/.assets/models/arcface_w600k_r50.hash /workspace/facefusion/.assets/models/
 COPY --link --from=models /models/.assets/models/fan_68_5.onnx /models/.assets/models/fan_68_5.hash /workspace/facefusion/.assets/models/
 COPY --link --from=models /models/.assets/models/fairface.onnx /models/.assets/models/fairface.hash /workspace/facefusion/.assets/models/
@@ -244,7 +248,7 @@ RUN set -eu; \
     for m in hyperswap_1a_256 hyperswap_1b_256 hyperswap_1c_256 \
              simswap_unofficial_512 inswapper_128 \
              yoloface_8n retinaface_10g scrfd_2.5g \
-             2dfan4 arcface_w600k_r50 fan_68_5 fairface \
+             2dfan4 hrffa arcface_w600k_r50 fan_68_5 fairface \
              xseg_1 bisenet_resnet_34 \
              gfpgan_1.4 gpen_bfr_2048 codeformer \
              kim_vocal_2 nsfw_1 nsfw_2 nsfw_3; do \

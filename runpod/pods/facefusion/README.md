@@ -54,7 +54,7 @@ prints the command) before you stop the pod.
 |---|---|
 | **FaceFusion** | 3.9.2, cloned at the tag |
 | **onnxruntime-gpu** | 1.31.0 (CUDA 13), no torch |
-| **Models** (baked) | face swappers (hyperswap 1a/1b/1c, simswap 512, inswapper 128), detectors (yoloface, retinaface, scrfd), landmarker, recognizer, occluder and parser masks, enhancers (gfpgan, gpen 2048, codeformer), the support models every run loads, and the content analyser |
+| **Models** (baked) | face swappers (hyperswap 1a/1b/1c, simswap 512, inswapper 128), detectors (yoloface, retinaface, scrfd), landmarkers (2dfan4, hrffa), recognizer, occluder and parser masks, enhancers (gfpgan, gpen 2048, codeformer), the support models every run loads, and the content analyser |
 | **FFmpeg** | 8.1 with NVENC (Ubuntu 22.04's 4.4 is too old for FaceFusion 3.9) |
 | **sshd, cloudflared** | access ([`docs/access.md`](../../docs/access.md)) |
 
