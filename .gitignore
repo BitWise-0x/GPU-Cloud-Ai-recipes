@@ -9,3 +9,10 @@ pod.env
 .DS_Store
 __pycache__/
 *.pyc
+
+# browser test output and logs
+.playwright-mcp/
+test-results/
+playwright-report/
+blob-report/
+*.log
