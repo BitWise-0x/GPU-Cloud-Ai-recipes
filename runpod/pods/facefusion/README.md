@@ -75,7 +75,7 @@ graph TD
     job{"What are you<br>processing?"}
 
     job -->|"stills"| photo["<b>start photo</b><br>RTX 2000 Ada, A4000, 4000 Ada,<br>A4500, A5000, L4, ... L40S<br><i>cheapest card with enough VRAM first</i><br><i>no vCPU floor</i>"]
-    job -->|"video"| video["<b>start video</b><br>L40, L40S, 6000 Ada, 4090, 5090,<br>PRO 6000, ... A100, H100 last<br><i>NVENC cards first</i><br><i>24 vCPUs per GPU, strict</i>"]
+    job -->|"video"| video["<b>start video</b><br>L40, L40S, 6000 Ada, 4090, 5090,<br>PRO 4500, ... A100, H100 last<br><i>NVENC cards first</i><br><i>24 vCPUs per GPU, strict</i>"]
 
     photo --> p_out["one frame per job:<br>no encode, little CPU work"]
     video --> v_out["decode, detect, mask, paste-back on CPU<br>swap on GPU<br>encode on NVENC"]
