@@ -16,3 +16,8 @@ test-results/
 playwright-report/
 blob-report/
 *.log
+
+# Claude Code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
