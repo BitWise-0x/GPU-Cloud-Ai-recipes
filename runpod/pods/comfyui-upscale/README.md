@@ -108,7 +108,7 @@ the `auto-h264-mp4` format the workflows use.
 > **Licenses:** the upscale models carry their own licenses, listed in the
 > Dockerfile. Some (SPAN, VHS2HD) are non-commercial or share-alike.
 
-SeedVR2 (6.8 GB) is the one model not baked: `start.sh` fetches it in the
+SeedVR2 (6.8 GB for 3B, plus its 0.5 GB VAE) is the one model not baked: `start.sh` fetches it in the
 background at a pinned commit, so the fast workflow works at once and the
 SeedVR2 one a few minutes later. [`docs/images.md`](../../docs/images.md)
 covers that tradeoff.
@@ -130,7 +130,7 @@ documents every value):
 | `RUNPOD_TUNNEL_PORT` | `18288` | the local end of the SSH tunnel |
 | `RUNPOD_CONTAINER_DISK_GB` | `120` | container disk: the image, SeedVR2, inputs and outputs |
 | `RUNPOD_GPU_TYPES` | NVENC cards first (L40, L40S, A6000, ...), A100 / H100 / H200 last | GPU list, walked left to right |
-| `RUNPOD_MIN_VCPU_PER_GPU` | `24` | vCPU floor per GPU; strict (`RUNPOD_MIN_VCPU_STRICT=1`): start gives up after the walks rather than take a smaller host |
+| `RUNPOD_MIN_VCPU_PER_GPU` | `24` | vCPU floor per GPU; strict (`RUNPOD_MIN_VCPU_STRICT=1`), so start gives up after the walks and never takes a smaller host |
 | `COMFYUI_SEEDVR2_MODEL` | `seedvr2_3b_fp16.safetensors` | SeedVR2 checkpoint fetched at boot, or `none` |
 | `CF_TUNNEL_NAME`, `CF_PUBLIC_HOSTNAME` | empty | optional Cloudflare Tunnel ([`docs/access.md`](../../docs/access.md)) |
 

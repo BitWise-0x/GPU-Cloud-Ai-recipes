@@ -1,8 +1,11 @@
 # Building GPU images for RunPod
 
-How the recipes' Dockerfiles are put together, and why. All of it comes down to
-two goals: a pod or worker should start fast and not download anything inside
-billed time, and a broken image should fail the build, not a billed GPU.
+How the recipes' Dockerfiles are put together. Two goals shape all of it:
+
+| Goal | How |
+|---|---|
+| a pod or worker starts fast and downloads nothing inside billed time | models baked in, layers ordered and split |
+| a broken image fails the build, not a billed GPU | build-time checks, repeated at start |
 
 <br>
 
@@ -19,9 +22,9 @@ Each recipe downloads its models at build time, into the image:
 - Each model is pinned by URL, release tag or commit, and checked with a
   sha256 or a size check. The image always holds the same bytes.
 
-The cost is image size. A recipe can download a model at container start
-instead when the model is large and only some sessions need it.
-`comfyui-upscale` does this for SeedVR2 (6.8 GB): `start.sh` fetches it in the
+The cost is image size. When a model is large and only some sessions need it,
+a recipe can download it at container start. `comfyui-upscale` does this for
+SeedVR2 (6.8 GB for the 3B model, plus a 0.5 GB VAE): `start.sh` fetches it in the
 background with a pinned commit and sha256, so the fast workflow works at once
 and the SeedVR2 one a few minutes later.
 

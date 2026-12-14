@@ -88,7 +88,7 @@ graph TD
 | | `photo` | `video` |
 |---|---|---|
 | **GPU order** | cheapest card with enough VRAM first | NVENC cards first; A100 and H100 (no NVENC) last |
-| **vCPU floor** | none | 24 per GPU (`RUNPOD_MIN_VCPU_PER_GPU_VIDEO`), strict: start gives up rather than take a smaller host |
+| **vCPU floor** | none | 24 per GPU (`RUNPOD_MIN_VCPU_PER_GPU_VIDEO`), strict, so start gives up and never takes a smaller host |
 | **Why** | a still is one frame: no encode, little CPU work | face detection, masks and paste-back run on the CPU, so on a host with few vCPUs the GPU waits |
 | **Encoder** | n/a | `start.sh` makes `h264_nvenc` the UI's default when the GPU has one |
 

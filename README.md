@@ -200,7 +200,7 @@ graph LR
 |---|---|
 | [GPU selection](runpod/docs/gpu-selection.md) | ordering GPU lists by the job, vCPU floors, CUDA filters, data centers, stuck machines, pause vs. stop |
 | [Images](runpod/docs/images.md) | baking models, layer layout, build-time checks, CUDA base images, NVENC, CPU quotas |
-| [Access](runpod/docs/access.md) | why pods publish only SSH, the tunnel watcher, setting up a Cloudflare Tunnel with Access |
+| [Access](runpod/docs/access.md) | SSH-only pods, the tunnel watcher, setting up a Cloudflare Tunnel with Access |
 | [Serverless](runpod/docs/serverless.md) | templates vs. endpoints, releases, digest pinning, GPU pools, cold starts, handler rules |
 
 <br>

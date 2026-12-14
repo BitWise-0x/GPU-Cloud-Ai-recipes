@@ -46,7 +46,7 @@ python3 ../deploy/runpod_deploy.py run endpoint.json test_input.json
 
 ---
 
-## Why This Worker
+## Worker Design
 
 The parts of this worker that carry over to any serverless worker:
 
@@ -72,7 +72,7 @@ The parts of this worker that carry over to any serverless worker:
 <img src="https://img.shields.io/badge/model-loaded_at_import-3776AB?style=flat-square&logo=python&logoColor=white" alt="Load at import"/>
 <img src="https://img.shields.io/badge/OOM-refresh__worker-CC0000?style=flat-square" alt="refresh_worker"/>
 
-- **The model loads at import**, once per worker. If it cannot load, the worker fails at start and you see that in RunPod's worker logs, instead of every job failing.
+- **The model loads at import**, once per worker. If it cannot load, the worker fails at start, the error shows in RunPod's worker logs, and no job runs on a broken worker.
 - **Input validated at the edge** (`validation.py`, unit-tested without a GPU). A bad input returns an `error` and does not retry.
 - **Out-of-memory errors replace the worker** (`refresh_worker`). CUDA can be left broken after an out-of-memory error, and every later job on that worker would fail the same way.
 - **Plain JSON out**: timestamps and probabilities are cast to plain floats, rounded to milliseconds.

@@ -94,15 +94,16 @@ detection, masks, video decode), a 16-vCPU host can pin its CPU while the GPU
 waits. On such a job the gap between two hosts with the same GPU can be close
 to 2x.
 
-`RUNPOD_MIN_VCPU_PER_GPU` asks RunPod for hosts with at least that many vCPUs
-per GPU (`gpu.minVcpuCountPerGpu` on pod create). It is a placement filter, so
-any host at or above the floor qualifies. The kit walks the list with the floor
-for `RUNPOD_MIN_VCPU_WALKS` walks, `RUNPOD_ALLOC_RETRY_DELAY` seconds apart.
-After that:
+The kit asks RunPod for hosts above a vCPU floor. It is a placement filter, so
+any host at or above the floor qualifies.
 
-- With `RUNPOD_MIN_VCPU_STRICT=1`, start gives up and says so.
-- With `RUNPOD_MIN_VCPU_STRICT=0`, start drops the floor and takes any host.
-- `RUNPOD_MIN_VCPU_PER_GPU= pod.sh <dir> start` skips the floor for one run.
+| Setting | Effect |
+|---|---|
+| `RUNPOD_MIN_VCPU_PER_GPU` | minimum vCPUs per GPU (`gpu.minVcpuCountPerGpu` on pod create) |
+| `RUNPOD_MIN_VCPU_WALKS` | walks of the GPU list with the floor, `RUNPOD_ALLOC_RETRY_DELAY` seconds apart |
+| `RUNPOD_MIN_VCPU_STRICT=1` | after those walks, start gives up and says so |
+| `RUNPOD_MIN_VCPU_STRICT=0` | after those walks, start drops the floor and takes any host |
+| `RUNPOD_MIN_VCPU_PER_GPU= pod.sh <dir> start` | skips the floor for one run |
 
 **RunPod returns the same "no longer any instances available" error for a
 filter no free host meets as for a sold-out card.** If every card in the list
@@ -138,14 +139,13 @@ Serverless endpoints are different: see `docs/serverless.md`.
 
 ## Data centers and the fallback
 
-`RUNPOD_COUNTRY_CODES` (for example `US,CA`) limits pods to data centers whose
-id starts with one of those codes. `dataCenterIds` on pod create acts as a hard
-filter: a data center left out is never used. With `RUNPOD_COUNTRY_FALLBACK=1`,
-each walk tries the preferred countries first and then every data center, so a
-free host abroad is taken in the same walk instead of after every walk at home
-has come up empty. Pick the countries for latency to you. Pods are reached
-over SSH or a Cloudflare edge near you, so a distant pod costs latency, not
-features.
+| Setting | Effect |
+|---|---|
+| `RUNPOD_COUNTRY_CODES` (for example `US,CA`) | pods go only to data centers whose id starts with one of those codes. `dataCenterIds` on pod create is a hard filter, and a data center left out is never used |
+| `RUNPOD_COUNTRY_FALLBACK=1` | each walk tries the preferred countries first, then every data center, so a free host abroad is taken in the same walk |
+
+Pick the countries for latency to you. Pods are reached over SSH or a
+Cloudflare edge near you, so a distant pod costs latency, not features.
 
 <br>
 

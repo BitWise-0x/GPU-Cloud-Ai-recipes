@@ -2,8 +2,12 @@
 
 What to know before putting a GPU worker on a RunPod serverless endpoint. The
 worker in `serverless/whisper/` and the script in `serverless/deploy/` follow
-these rules. Everything here uses the management API v2
-(`https://api.runpod.io/v2`, OpenAPI at `/v2/openapi.json`).
+these rules.
+
+| API | Base URL | Used for |
+|---|---|---|
+| Management API v2 | `https://api.runpod.io/v2` (OpenAPI at `/v2/openapi.json`) | templates, endpoints, releases, workers, catalog |
+| Job API | `https://api.runpod.ai/v2/{endpoint}` | `/run`, `/status/{job}`, `/cancel/{job}`, `/health` |
 
 <br>
 
@@ -90,7 +94,7 @@ job. A job sent right after a push often runs on a stale worker.
 | Field | Meaning | Pitfall |
 |---|---|---|
 | `gpu.pools` | GPU pools in rent priority, up to three honored | a PATCH with `pools` alone clears `excludedTypes` |
-| `gpu.excludedTypes` | GPU type ids to leave out of those pools | send it with every `pools` change |
+| `gpu.excludedTypes` | GPU type ids to leave out of those pools | send it with every `pools` change; a type outside `pools` is a 400 |
 | `gpu.minCudaVersion` | driver floor: that CUDA version or newer | use this, not `allowedCudaVersions` |
 | `gpu.allowedCudaVersions` | exact versions a host must report | can starve the endpoint of workers; v2 refuses it together with a floor |
 
@@ -133,8 +137,9 @@ in (`docs/images.md`), the pull is the cost that grows with image size.
   sits throttled and can block the scaler from starting workers for real jobs.
   For bursty traffic, `workers.min: 0` with the `REQUEST_COUNT` scaler is the
   predictable choice.
-- **Idle workers in the dashboard are reserved slots, not running
-  containers**, and they do not bill.
+- **Idle workers in the console are scaled down, not running containers**,
+  and they do not bill. The word means the opposite in REST v2. A worker
+  listed there as `IDLE` is running, polling for jobs, and bills.
 - **Cached Models** (the endpoint's "Model" field in the console) has RunPod
   pre-seed one Hugging Face repo on hosts and prefer those hosts for new
   workers. It is not in the REST API. A worker does not start until that
@@ -157,15 +162,16 @@ in (`docs/images.md`), the pull is the cost that grows with image size.
   and every later job on that worker fails the same way. Do not call
   `sys.exit()` from the handler: `SystemExit` is not an `Exception`, and the
   job may never be reported as failed.
-- **Cancelling a job stops billing but does not stop your handler.**
-  `POST /v2/{endpoint}/cancel/{job}` marks the job cancelled, but the handler
-  runs to completion and the result is discarded. A long job that must
-  actually stop has to check a cancel signal of its own (for example a flag
-  your API sets, polled between steps) and raise.
+- **Cancelling a job does not stop a synchronous handler.**
+  `POST /cancel/{job}` on the job API marks the job `CANCELLED`, but a sync
+  handler runs to completion, its result is discarded, and the worker bills
+  for that time. An async handler receives `asyncio.CancelledError` instead.
+  A long sync job that must actually stop has to check a cancel signal of its
+  own (for example a flag your API sets, polled between steps) and raise.
 - **Not every failure reaches your webhook.** A worker that dies before the
   handler loads (the image is refused at the prestart hook, or the model fails
   to load) sends no callback. If your app waits on webhooks, also poll
-  `GET /v2/{endpoint}/status/{job}` for jobs that have gone quiet. A single
+  `GET /status/{job}` on the job API for jobs that have gone quiet. A single
   404 from `/status` can also appear briefly while a job moves from queued to
   running, so do not treat one 404 as a terminal state.
 - **Return a storage key or URL, not the bytes**, for anything large: upload

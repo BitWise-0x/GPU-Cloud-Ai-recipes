@@ -54,7 +54,7 @@ graph LR
 
 ---
 
-## Why not RunPod's HTTP proxy or a public port
+## No HTTP proxy, no public ports
 
 RunPod can publish a port as `https://<pod>-<port>.proxy.runpod.net` or as a
 direct TCP port on a public IP. Either way, the app is on the internet with no
@@ -87,7 +87,7 @@ the app answers through it, then starts a background **watcher**:
   streaming back, so the keepalive never fires. Every 15 s the watcher also
   loads the app through the tunnel, and after three misses in a row it closes
   the tunnel and reopens it.
-- Drops and reconnects go to `/tmp/rp-tunnel-<pod name>.events` and are copied
+- Drops and reconnects go to `/tmp/rp-tunnel-<pod name>.sock.events` and are copied
   into the pod at `/workspace/.tunnel-events.log`. The ComfyUI recipe shows
   them in its Logs panel (`connection_events.py`).
 - The tunnel sets `IPQoS=throughput`. macOS ssh otherwise marks the traffic as
@@ -103,7 +103,7 @@ whatever answers on that mapping.
 
 ---
 
-## Why add a Cloudflare Tunnel
+## What a Cloudflare Tunnel adds
 
 The SSH tunnel is enough for driving a UI. It is slow for large uploads: an
 upload goes from your ISP across the internet into the pod's provider network,
