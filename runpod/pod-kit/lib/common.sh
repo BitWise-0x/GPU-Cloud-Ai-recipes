@@ -479,7 +479,7 @@ _rp_raw() {
 }
 
 # _rp_err_text : the readable part of an error body on stdin (v2 problem JSON:
-# title, detail, errors[]), or the raw body if it is not JSON.
+# title, code, detail, errors[]), or the raw body if it is not JSON.
 _rp_err_text() {
   python3 -c '
 import json, sys
@@ -490,7 +490,7 @@ except Exception:
     print(raw); sys.exit(0)
 if not isinstance(d, dict):
     print(raw); sys.exit(0)
-parts = [str(d[k]) for k in ("title", "detail") if d.get(k)]
+parts = [str(d[k]) for k in ("title", "code", "detail") if d.get(k)]
 parts += [str(e) for e in d.get("errors") or []]
 print(": ".join(parts) if parts else raw)
 '
@@ -585,8 +585,10 @@ rp_template_image() {
 # _rp_is_retryable_err <error-text> : exit 0 if the error is a transient
 # capacity shortage worth retrying, 1 if it is a hard error (auth, validation).
 # v2 answers both capacity and validation with HTTP 400, so the text decides.
+# An account limit (409, code *_EXCEEDED) mentions capacity but never clears on retry.
 _rp_is_retryable_err() {
   local body="$1"
+  [[ "${body}" =~ [A-Z]+_EXCEEDED ]] && return 1
   printf '%s' "${body}" | grep -qiE "no instances|no longer any instances|does not have the resources|no available|not enough|capacity|unavailable|out of stock"
 }
 

@@ -188,9 +188,10 @@ user name (`<pod id>-<machine id>`), the only place the v2 API exposes it.
 | | `pause` | `stop` |
 |---|---|---|
 | **GPU billing** | stops | stops |
-| **Disk billing** | continues until `stop` | stops |
+| **Disk billing** | volume only, until `stop`; the container disk is not billed | stops |
 | **Machine** | kept: the next `start` resumes on it with the image cached, saving the cold pull | released |
 | **Container disk** | wiped | wiped |
 | **If the GPU was taken meanwhile** | `start` terminates the paused pod and places a new one | n/a |
+| **If the account is at its GPU limit** | `start` stops with the limit error; the pod stays paused | n/a |
 
 Nothing in the kit stops a pod for you. Run `stop` when you are done.

@@ -83,7 +83,7 @@ cp pod.env.example pod.env      # edit RUNPOD_IMAGE, GPU lists, ports
 | `start [list]` | places a pod (from `RUNPOD_GPU_TYPES`, or `RUNPOD_GPU_TYPES_<LIST>`), opens the tunnel, starts the watcher | GPU + disk |
 | `status` | pod state, template and running image (warns on drift), tunnel and watcher state with drop count, ssh and scp lines, published ports, Cloudflare connections | unchanged |
 | `tunnel` | reopens the SSH tunnel and watcher for a running pod | unchanged |
-| `pause` | stops the pod but keeps its machine; the next `start` resumes there with the image cached | disk only |
+| `pause` | stops the pod but keeps its machine; the next `start` resumes there with the image cached | volume only (none with `RUNPOD_VOLUME_GB=0`) |
 | `stop` | terminates the pod | none |
 
 ### What `start` does

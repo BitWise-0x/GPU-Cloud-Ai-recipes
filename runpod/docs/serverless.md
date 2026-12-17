@@ -183,9 +183,15 @@ in (`docs/images.md`), the pull is the cost that grows with image size.
 
 ## Limits worth knowing
 
-- The total number of workers across all your endpoints is capped by your
-  account's balance tier. RunPod refuses an endpoint update that would go over
-  it.
+- The total of max workers across all your endpoints is capped by your
+  balance, checked once when you raise the limit in the console. RunPod refuses
+  an endpoint update that would go over it.
+- Separately, your usage tier caps how many GPUs run at once across pods and
+  serverless workers. An endpoint stops scaling at that cap even below its max
+  workers.
+- Past a usage-tier cap, RunPod answers HTTP 409 with a `code` such as
+  `GPU_CONCURRENCY_EXCEEDED`. Retrying does not help; free a GPU or raise the
+  tier.
 - Rate limits are per account and shared by every caller using its keys. On
   HTTP 429, honor `Retry-After`.
 - v2 errors are RFC 9457 problem objects (`title`, `status`, `detail`,

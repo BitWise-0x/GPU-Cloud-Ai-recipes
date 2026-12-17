@@ -19,7 +19,7 @@ RUNPOD_IMAGE="ghcr.io/test/app:v2"
 
 # ${T}/pod is the pod GET answer (empty = 404); ${T}/action the start action's HTTP code
 rp_get() { [[ -s "${T}/pod" ]] && cat "${T}/pod"; }
-_rp_raw() { echo "$2 $3" >> "${T}/actions"; printf '{}\n%s' "$(cat "${T}/action")"; }
+_rp_raw() { echo "$2 $3" >> "${T}/actions"; printf '%s\n%s' "$(cat "${T}/body" 2>/dev/null || echo '{}')" "$(cat "${T}/action")"; }
 _terminate_pod()   { echo "$1" >> "${T}/terminated"; }
 rp_pod_placement() { printf 'host1\tGPU-A\tUS-KS-2\n'; }
 _wait_ready()      { echo "$1" > "${T}/ready"; return "$(cat "${T}/wait")"; }
@@ -52,6 +52,11 @@ check "paused pod on the current image → resumed and up" '[[ ${RC} -eq 0 && ${
 
 run_resume "${PAUSED}" 400 0
 check "resume refused → terminated, falls back" '[[ ${RC} -eq 1 && ${RESUMED} -eq 1 && ${TERMINATED} == pod-p && -z ${READY} ]]'
+
+echo '{"title":"Conflict","status":409,"code":"GPU_CONCURRENCY_EXCEEDED","detail":"Upgrade the plan or free capacity to deploy more."}' > "${T}/body"
+run_resume "${PAUSED}" 409 0
+rm -f "${T}/body"
+check "account limit → kept paused, no fallback" '[[ ${RC} -eq 2 && ${RESUMED} -eq 1 && -z ${TERMINATED} && -z ${READY} && $(cat ${PAUSED_FILE}) == pod-p ]]'
 
 run_resume '{"id":"pod-p","status":"EXITED","image":"ghcr.io/test/app:v1"}' 200 0
 check "older image → terminated, never resumed" '[[ ${RC} -eq 1 && ${RESUMED:-0} -eq 0 && ${TERMINATED} == pod-p ]]'

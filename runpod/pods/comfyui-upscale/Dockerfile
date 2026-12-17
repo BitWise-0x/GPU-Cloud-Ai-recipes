@@ -196,9 +196,9 @@ RUN curl -fsSL -o /usr/local/bin/cloudflared \
 # current autobuild and its sha256 from the release's checksums.sha256.
 # NVIDIA's runtime mounts the encoder libraries only for the video capability
 # (the base image asks for compute and utility). Late, like sshd.
-ARG FFMPEG_BUILD=autobuild-2026-11-07-12-47
-ARG FFMPEG_ARCHIVE=ffmpeg-n8.1.3-34-ga35157abb9-linux64-gpl-8.1
-ARG FFMPEG_SHA256=d9e9ab7ecc262a4d6cdb334b17af16ce227a9ed44d052f194ad0deca1a29e037
+ARG FFMPEG_BUILD=autobuild-2026-12-10-15-30
+ARG FFMPEG_ARCHIVE=ffmpeg-n8.1.4-18-g22b33bc196-linux64-gpl-8.1
+ARG FFMPEG_SHA256=29e752328512a07c005c119a08569aec1698e4250479730aad0e06da7a5cc3d9
 RUN apt-get update && apt-get install -y --no-install-recommends xz-utils \
     && rm -rf /var/lib/apt/lists/* \
     && curl -fsSL -o /tmp/ffmpeg.tar.xz "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_BUILD}/${FFMPEG_ARCHIVE}.tar.xz" \

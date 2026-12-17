@@ -159,7 +159,9 @@ cmd_start() {
     [[ "${rc}" -ne 3 ]] && return "${rc}"
     _release_stuck_pod "${existing}"
   fi
-  _resume_paused && return 0
+  rc=0; _resume_paused || rc=$?
+  [[ "${rc}" -eq 0 ]] && return 0
+  [[ "${rc}" -eq 2 ]] && return 1
   local tpl_id; tpl_id=$(rp_template_id)
 
   local cuda_json dc_json
@@ -277,6 +279,7 @@ print(json.dumps(body))')
           ui_miss "${gpu}: no capacity (RunPod: ${err:0:100}), trying next"
         else
           ui_err "pod create failed (non-capacity, HTTP ${http}): ${err}"
+          [[ "${err}" =~ [A-Z]+_EXCEEDED ]] && ui_more "Account limit reached: stop another pod or raise the usage tier."
           return 1
         fi
       done
@@ -317,7 +320,8 @@ _release_stuck_pod() {
 # _resume_paused : start the pod that pause left, on its own machine (the image
 # is already cached there). Exit 0 once it is up; 1 when there is none to resume
 # or it cannot run (the image moved on, the machine's GPU is taken, the machine
-# is stuck), and the caller allocates a new pod.
+# is stuck), and the caller allocates a new pod. Returns 2, the pod kept paused,
+# when an account limit refuses the resume: a new pod would be refused too.
 _resume_paused() {
   [[ -f "${PAUSED_FILE}" ]] || return 1
   local pod_id pod status image resp http rc
@@ -339,7 +343,14 @@ _resume_paused() {
   resp=$(_rp_raw POST "/pods/${pod_id}/action" '{"action":"start"}')
   http="${resp##*$'\n'}"
   if [[ "${http}" != 2* ]]; then
-    ui_miss "resume refused (HTTP ${http}: $(printf '%s' "${resp%$'\n'*}" | _rp_err_text)); the machine's GPU is likely taken"
+    local err; err=$(printf '%s' "${resp%$'\n'*}" | _rp_err_text)
+    if [[ "${err}" =~ [A-Z]+_EXCEEDED ]]; then
+      echo "${pod_id}" > "${PAUSED_FILE}"
+      ui_err "resume refused (HTTP ${http}: ${err})"
+      ui_more "Account limit reached: stop another pod or raise the usage tier. Pod ${pod_id} stays paused."
+      return 2
+    fi
+    ui_miss "resume refused (HTTP ${http}: ${err}); the machine's GPU is likely taken"
     _terminate_pod "${pod_id}" || true
     return 1
   fi
@@ -540,7 +551,7 @@ cmd_pause() {
     "start resumes it on the same machine, image cached there." \
     "The container disk is wiped; a volume (RUNPOD_VOLUME_GB) keeps /workspace." \
     "If that machine's GPU is taken by then, start places a new pod instead." \
-    "The paused pod still bills for its disk until stop terminates it."
+    "A volume still bills until stop terminates the pod; the container disk does not."
 }
 
 cmd_stop() {

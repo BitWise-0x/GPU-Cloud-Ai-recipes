@@ -46,6 +46,9 @@ check "400 bad request / validation"    no  "invalid gpuTypeIds"
 check "v2 400 schema validation"        no  "Bad Request: request body invalid: \$: additional properties 'gpuTypeIds' not allowed"
 check "500 but unknown message"         no  "internal database error: constraint violation"
 check "no response (empty body)"        no  ""
+check "409 GPU concurrency limit"       no  "Conflict: GPU_CONCURRENCY_EXCEEDED: This request would use 4 GPUs, but your limit is 2. Upgrade the plan or free capacity to deploy more."
+check "409 problem JSON via _rp_err_text" no  "$(printf '%s' '{"title":"Conflict","status":409,"code":"GPU_CONCURRENCY_EXCEEDED","detail":"Upgrade the plan or free capacity to deploy more."}' | _rp_err_text)"
+check "409 other account limit"         no  "Conflict: POD_LIMIT_EXCEEDED: not enough quota"
 
 echo
 echo "tests: ${pass} passed, ${fail} failed"
