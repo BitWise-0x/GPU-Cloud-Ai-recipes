@@ -218,7 +218,7 @@ COPY --link build_assets/custom_nodes/connection_events.py /workspace/ComfyUI/cu
 
 # Resumable chunked uploads: browser uploads go up in chunks that survive a
 # dropped tunnel and stay under Cloudflare's 100 MB request cap, then land
-# where /upload/image puts them (README, "Uploads").
+# where /upload/image puts them (docs/access.md).
 COPY --link build_assets/custom_nodes/chunked_upload/ /workspace/ComfyUI/custom_nodes/chunked_upload/
 
 COPY --link --chmod=755 start.sh /usr/local/bin/start.sh

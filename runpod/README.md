@@ -164,4 +164,5 @@ python3 -m unittest discover -s serverless/whisper/tests
 ```
 
 The pod-kit tests run the real `pod.sh` functions against scripted API answers.
-They never call RunPod. CI runs both, plus shellcheck, on every push.
+They never call RunPod. CI runs both, plus shellcheck, on pushes to
+`main` and on pull requests.

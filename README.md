@@ -70,7 +70,7 @@ control.
 <img src="https://img.shields.io/badge/layers-COPY_--link-2496ED?style=flat-square&logo=docker&logoColor=white" alt="COPY --link"/>
 <img src="https://img.shields.io/badge/checks-build_time-555?style=flat-square" alt="Build-time checks"/>
 
-- **Models baked into the image**, pinned and sha256-checked, so a cold start pays for the image pull and never for a download inside billed time. No network volume, so any data center with capacity will do.
+- **Models baked into the image**, pinned and checked at build time, so a cold start pays for the image pull and never for a download inside billed time. No network volume, so any data center with capacity will do.
 - **Model layers that survive code changes**: models download in their own build stage and land as `COPY --link` layers, so a code change never re-downloads or re-pushes them.
 - **Broken images fail the build**, not a billed GPU: each image checks its own CUDA stack, encoders and model load at build time, and again at start.
 - **Thread pools sized to the CPU quota**, not to the host's core count, so the GPU does not wait on a throttled CPU.
@@ -133,7 +133,7 @@ control.
 ```mermaid
 graph LR
     subgraph Build["Build (your machine or GitHub Actions)"]
-        df["<b>Dockerfile</b><br>models pinned + sha256"]
+        df["<b>Dockerfile</b><br>models pinned + checked"]
         gha["<b>build-image</b> workflow<br>or <code>build.sh</code>"]
     end
 

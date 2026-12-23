@@ -19,8 +19,8 @@ Each recipe downloads its models at build time, into the image:
   a running, billed container.
 - No network volume, so the pod or endpoint is not tied to the one data center
   that holds the volume. Any host with capacity will do.
-- Each model is pinned by URL, release tag or commit, and checked with a
-  sha256 or a size check. The image always holds the same bytes.
+- Each model is pinned by URL, release tag or commit, and checked at build
+  time (sha256, FaceFusion's hash files, or a test load). The image always holds the same bytes.
 
 The cost is image size. When a model is large and only some sessions need it,
 a recipe can download it at container start. `comfyui-upscale` does this for
