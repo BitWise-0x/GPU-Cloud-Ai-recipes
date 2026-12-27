@@ -4,7 +4,7 @@
 # Pinned versions:
 #   FaceFusion       3.9.2   (facefusion/facefusion)
 #   onnxruntime-gpu  1.31.0  (3.9.2 installer.py's cuda@13 pin)
-#   FFmpeg           8.1.4   (BtbN linux64-gpl build with NVENC, pinned + sha256)
+#   FFmpeg           8.1.3   (BtbN linux64-gpl build with NVENC, pinned + sha256)
 #   cloudflared      2026.10.3 (Cloudflare Tunnel connector, pinned + sha256)
 #
 # The image holds the application and its model weights only. No faces, photos
@@ -142,11 +142,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # FaceFusion's reader command shape on a test source. BtbN's linux64-gpl build
 # loads NVENC from the driver at runtime (h264_nvenc, hevc_nvenc). Not 9.0:
 # BtbN's 9.0 build needs NVENC API 13.1 (driver >=610), newer than many RunPod
-# hosts run. BtbN prunes dated builds: if the download fails, take a current
-# autobuild and its sha256 from the release's checksums.sha256.
-ARG FFMPEG_BUILD=autobuild-2026-12-10-15-30
-ARG FFMPEG_ARCHIVE=ffmpeg-n8.1.4-18-g22b33bc196-linux64-gpl-8.1
-ARG FFMPEG_SHA256=29e752328512a07c005c119a08569aec1698e4250479730aad0e06da7a5cc3d9
+# hosts run. BtbN keeps month-end builds for two years and others for 14
+# days: pin a month-end autobuild, with its sha256 from checksums.sha256.
+ARG FFMPEG_BUILD=autobuild-2026-11-30-12-45
+ARG FFMPEG_ARCHIVE=ffmpeg-n8.1.3-1018-g945159fc5b-linux64-gpl-8.1
+ARG FFMPEG_SHA256=3bd3f0fbc19de29dc1ab395ca8539cd4f202d6a95be6a7ff7a8e2ddb966f92da
 RUN curl -fsSL -o /tmp/ffmpeg.tar.xz "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_BUILD}/${FFMPEG_ARCHIVE}.tar.xz" \
     && echo "${FFMPEG_SHA256}  /tmp/ffmpeg.tar.xz" | sha256sum -c - \
     && tar -xJf /tmp/ffmpeg.tar.xz -C /tmp \

@@ -192,13 +192,13 @@ RUN curl -fsSL -o /usr/local/bin/cloudflared \
 # points VHS at it and uses h264_nvenc when the GPU has an encoder. In
 # /opt/ffmpeg so apt's ffmpeg stays the one on PATH. Not 9.0: BtbN's 9.0 build
 # needs NVENC API 13.1 (driver >=610), newer than many RunPod hosts run; 8.1
-# uses API 13.0. BtbN prunes dated builds: if the download fails, take a
-# current autobuild and its sha256 from the release's checksums.sha256.
+# uses API 13.0. BtbN keeps month-end builds for two years and others for
+# 14 days: pin a month-end autobuild, with its sha256 from checksums.sha256.
 # NVIDIA's runtime mounts the encoder libraries only for the video capability
 # (the base image asks for compute and utility). Late, like sshd.
-ARG FFMPEG_BUILD=autobuild-2026-12-10-15-30
-ARG FFMPEG_ARCHIVE=ffmpeg-n8.1.4-18-g22b33bc196-linux64-gpl-8.1
-ARG FFMPEG_SHA256=29e752328512a07c005c119a08569aec1698e4250479730aad0e06da7a5cc3d9
+ARG FFMPEG_BUILD=autobuild-2026-11-30-12-45
+ARG FFMPEG_ARCHIVE=ffmpeg-n8.1.3-1018-g945159fc5b-linux64-gpl-8.1
+ARG FFMPEG_SHA256=3bd3f0fbc19de29dc1ab395ca8539cd4f202d6a95be6a7ff7a8e2ddb966f92da
 RUN apt-get update && apt-get install -y --no-install-recommends xz-utils \
     && rm -rf /var/lib/apt/lists/* \
     && curl -fsSL -o /tmp/ffmpeg.tar.xz "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_BUILD}/${FFMPEG_ARCHIVE}.tar.xz" \
