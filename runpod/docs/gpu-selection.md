@@ -51,7 +51,7 @@ graph TD
 | `RUNPOD_MIN_VCPU_PER_GPU` (`_<LIST>`) | per recipe | vCPU floor per GPU for the first walks |
 | `RUNPOD_MIN_VCPU_WALKS` | `9` | walks with the floor before it is dropped or start gives up |
 | `RUNPOD_MIN_VCPU_STRICT` | per recipe | `1` gives up, `0` drops the floor |
-| `RUNPOD_ALLOC_RETRIES`, `RUNPOD_ALLOC_RETRY_DELAY` | `6`, `20` s | walks without a floor, and the wait between walks |
+| `RUNPOD_ALLOC_RETRIES`, `RUNPOD_ALLOC_RETRY_DELAY` | `6`, `20` s | retries after the first walk without a floor, and the wait between walks |
 | `RUNPOD_ALLOWED_CUDA_VERSIONS` | per recipe | exact CUDA versions a host may report |
 | `RUNPOD_COUNTRY_CODES`, `RUNPOD_COUNTRY_FALLBACK` | per recipe | preferred countries, then everywhere |
 | `RUNPOD_BOOT_IDLE_TIMEOUT`, `RUNPOD_BOOT_TIMEOUT`, `RUNPOD_BOOT_RETRIES` | `240` s, `900` s, `2` | when a machine counts as stuck, and how many to replace |

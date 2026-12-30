@@ -85,7 +85,8 @@ graph BT
 - **Fixed mtimes** (`touch -d @0`) on downloaded files, so an identical
   re-download produces the same layer digest and nothing is pushed again.
 - **Least volatile first:** base and CUDA libraries, then models, then the
-  app, then the scripts that change most.
+  app, then the scripts that change most. The `facefusion` image installs its
+  tools and app below the model layers.
 - **torch's CUDA wheels in their own layers.** The torch wheel declares its
   CUDA libraries as pip dependencies, and installing `torch` in one `RUN`
   resolves all of them into a single multi-GB layer. `comfyui-upscale`

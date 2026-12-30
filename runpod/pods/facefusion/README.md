@@ -35,7 +35,7 @@ cd runpod/pods/facefusion
 cp pod.env.example pod.env          # set RUNPOD_IMAGE to your registry
 ../../pod-kit/build.sh .
 ../../pod-kit/pod.sh . setup
-../../pod-kit/pod.sh . start photo  # stills: cheapest card first
+../../pod-kit/pod.sh . start photo  # stills: small cards first
 ../../pod-kit/pod.sh . start video  # video: NVENC cards, 24+ vCPUs per GPU
 # open http://127.0.0.1:17960
 ../../pod-kit/pod.sh . stop
@@ -74,7 +74,7 @@ prints the command) before you stop the pod.
 graph TD
     job{"What are you<br>processing?"}
 
-    job -->|"stills"| photo["<b>start photo</b><br>RTX 2000 Ada, A4000, 4000 Ada,<br>A4500, A5000, L4, ... L40S<br><i>cheapest card with enough VRAM first</i><br><i>no vCPU floor</i>"]
+    job -->|"stills"| photo["<b>start photo</b><br>RTX 2000 Ada, A4000, 4000 Ada,<br>A4500, A5000, PRO 4000, ... L40S<br><i>small cards first</i><br><i>no vCPU floor</i>"]
     job -->|"video"| video["<b>start video</b><br>L40, L40S, 6000 Ada, 4090, 5090,<br>PRO 4500, ... A100, H100 last<br><i>NVENC cards first</i><br><i>24 vCPUs per GPU, strict</i>"]
 
     photo --> p_out["one frame per job:<br>no encode, little CPU work"]
@@ -87,7 +87,7 @@ graph TD
 
 | | `photo` | `video` |
 |---|---|---|
-| **GPU order** | cheapest card with enough VRAM first | NVENC cards first; A100 and H100 (no NVENC) last |
+| **GPU order** | small cards with enough VRAM first | NVENC cards first; A100 and H100 (no NVENC) last |
 | **vCPU floor** | none | 24 per GPU (`RUNPOD_MIN_VCPU_PER_GPU_VIDEO`), strict, so start gives up and never takes a smaller host |
 | **Why** | a still is one frame: no encode, little CPU work | face detection, masks and paste-back run on the CPU, so on a host with few vCPUs the GPU waits |
 | **Encoder** | n/a | `start.sh` makes `h264_nvenc` the UI's default when the GPU has one |

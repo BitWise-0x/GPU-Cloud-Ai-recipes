@@ -136,17 +136,19 @@ You need a domain on Cloudflare and `cloudflared` on the machine that runs
 1. **Log in once** on your machine: `cloudflared tunnel login`. This writes
    `~/.cloudflared/cert.pem`, which lets `cloudflared` read tunnel tokens for
    your account.
-2. **Create the tunnel** in the Cloudflare dashboard: Zero Trust > Networks >
-   Tunnels > Create a tunnel > Cloudflared. Name it `comfyui-pod`. Skip the
-   connector install step: the pod runs the connector.
-3. **Add a public hostname** to the tunnel: `ui.example.com`, service
+2. **Create the tunnel** in the Cloudflare dashboard: Networking > Tunnels >
+   Create a tunnel. Name it `comfyui-pod`. Skip the connector install step.
+   The pod runs the connector.
+3. **Add a published application route** to the tunnel (Routes > Add route >
+   Published application): `ui.example.com`, service
    `http://localhost:8188` (the app's port inside the pod). For ComfyUI, set
    **HTTP Host Header** (under Additional application settings > HTTP
    Settings) to `ui.example.com`. ComfyUI refuses a POST whose `Host` is
    loopback when its `Origin` is not, and the browser sends the public
    hostname as `Origin`.
-4. **Put Access in front of it**: Zero Trust > Access > Applications > Add an
-   application > Self-hosted, domain `ui.example.com`, with a policy that
+4. **Put Access in front of it**: Zero Trust > Access controls >
+   Applications > Create new application > Self-hosted and private, public
+   hostname `ui.example.com`, with a policy that
    allows only your email (or your identity provider's group). Without this
    step the UI is public.
 5. **Point the recipe at it** in `pod.env`:

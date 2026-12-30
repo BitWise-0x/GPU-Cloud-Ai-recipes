@@ -39,7 +39,7 @@ graph LR
 
     tpl -->|"copied once,<br>at endpoint create"| ep
     tpl -.->|"later template edits<br>never reach it"| ep
-    ep -->|"PATCH image / disk /<br>registry / env"| rel
+    ep -->|"PATCH image / disk / env /<br>registry / gpu / regions"| rel
     rel --> old
     rel --> new
     ep -->|"PATCH workers /<br>scaling / timeout<br>(no release)"| as
@@ -54,8 +54,8 @@ graph LR
   when the endpoint is created. Editing the template later never reaches the
   endpoint. To change what workers run, PATCH the endpoint
   (`/v2/serverless/{id}`).
-- **A change to the container cuts a new endpoint release**, which rolls out
-  as workers are replaced. Workers on the old release keep serving until then,
+- **A change to the container, GPUs, CUDA versions, volumes or data centers
+  cuts a new endpoint release**, which rolls out as workers are replaced. Workers on the old release keep serving until then,
   and `GET /v2/serverless/{id}/workers` marks them `isStale`.
   `GET /v2/serverless/{id}/releases` lists releases with a field-level diff
   and how far the rollout has got. `workers`, `scaling` and `timeout` changes
@@ -186,6 +186,9 @@ in (`docs/images.md`), the pull is the cost that grows with image size.
 - The total of max workers across all your endpoints is capped by your
   balance, checked once when you raise the limit in the console. RunPod refuses
   an endpoint update that would go over it.
+- RunPod scales down an endpoint that gets no requests for days. It first
+  cuts max workers to 2, then sets it to 0, and the value stays there until you
+  raise it. Any request resets the timer.
 - Separately, your usage tier caps how many GPUs run at once across pods and
   serverless workers. An endpoint stops scaling at that cap even below its max
   workers.
