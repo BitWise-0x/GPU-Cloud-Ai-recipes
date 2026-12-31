@@ -9,7 +9,7 @@
 </h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/FaceFusion-3.9.2-555?style=flat-square" alt="FaceFusion 3.9.2"/>
+  <img src="https://img.shields.io/badge/FaceFusion-3.10.1-555?style=flat-square" alt="FaceFusion 3.10.1"/>
   <img src="https://img.shields.io/badge/CUDA-13.0-76B900?style=flat-square&logo=nvidia&logoColor=white" alt="CUDA 13.0"/>
   <img src="https://img.shields.io/badge/content_analyser-on-2E7D32?style=flat-square" alt="Content analyser on"/>
   <img src="https://img.shields.io/badge/license-OpenRAIL--AS-blue?style=flat-square" alt="OpenRAIL-AS"/>
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/facefusion/facefusion">FaceFusion</a> 3.9.2 on a RunPod GPU pod.<br>
+  <a href="https://github.com/facefusion/facefusion">FaceFusion</a> 3.10.1 on a RunPod GPU pod.<br>
   The face models are baked into the image, so the first job starts without downloads.
 </p>
 
@@ -52,10 +52,10 @@ prints the command) before you stop the pod.
 
 | Component | Version / detail |
 |---|---|
-| **FaceFusion** | 3.9.2, cloned at the tag |
-| **onnxruntime-gpu** | 1.31.0 (CUDA 13), no torch |
+| **FaceFusion** | 3.10.1, cloned at the tag |
+| **onnxruntime-gpu** | 1.32.0 (CUDA 13), no torch |
 | **Models** (baked) | face swappers (hyperswap 1a/1b/1c, simswap 512, inswapper 128), detectors (yoloface, retinaface, scrfd), landmarkers (2dfan4, hrffa), recognizer, occluder and parser masks, enhancers (gfpgan, gpen 2048, codeformer), the support models every run loads, and the content analyser |
-| **FFmpeg** | 8.1 with NVENC (Ubuntu 22.04's 4.4 is too old for FaceFusion 3.9) |
+| **FFmpeg** | 8.1 with NVENC (Ubuntu 22.04's 4.4 is too old for FaceFusion 3.10) |
 | **sshd, cloudflared** | access ([`docs/access.md`](../../docs/access.md)) |
 
 > **Licenses:** model licenses vary, and several face swappers are
@@ -162,5 +162,3 @@ expression. Leave out profiles, blurred shots and beauty filters.
 |---|---|---|---|---|
 | Video | RTX PRO 6000 | FaceFusion's example `source.jpg`, 240p 270-frame clip | about 60 s including model loading | `h264_nvenc` |
 | Photo | RTX PRO 6000 | FaceFusion's example assets | about 30 s | n/a |
-
-Both ran headless over SSH. The browser UI was not exercised.

@@ -20,7 +20,7 @@
 |---|---|
 | [`pod-kit/`](pod-kit/) | `pod.sh`: one CLI that runs any recipe in `pods/` (setup, start, status, tunnel, pause, stop), plus `build.sh` |
 | [`pods/comfyui-upscale/`](pods/comfyui-upscale/) | ComfyUI for upscaling old video: per-frame models and SeedVR2 |
-| [`pods/facefusion/`](pods/facefusion/) | FaceFusion 3.9.2 with its models baked |
+| [`pods/facefusion/`](pods/facefusion/) | FaceFusion 3.10.1 with its models baked |
 | [`serverless/whisper/`](serverless/whisper/) | a scale-to-zero speech-to-text worker (faster-whisper large-v3) |
 | [`serverless/deploy/`](serverless/deploy/) | `runpod_deploy.py`: template and endpoint from a JSON spec, digest pinning, test jobs |
 | [`docs/`](docs/) | what decides placement, image layout, access, and how serverless behaves |

@@ -2,8 +2,8 @@
 #
 # FaceFusion pod for RunPod (the standalone Gradio app, not ComfyUI).
 # Pinned versions:
-#   FaceFusion       3.9.2   (facefusion/facefusion)
-#   onnxruntime-gpu  1.31.0  (3.9.2 installer.py's cuda@13 pin)
+#   FaceFusion       3.10.1  (facefusion/facefusion)
+#   onnxruntime-gpu  1.32.0  (3.10.1 installer.py's cuda@13 pin)
 #   FFmpeg           8.1.3   (BtbN linux64-gpl build with NVENC, pinned + sha256)
 #   cloudflared      2026.10.3 (Cloudflare Tunnel connector, pinned + sha256)
 #
@@ -20,8 +20,8 @@
 # Stage `models`: the baked model subset (.onnx + .hash pairs) in the flat
 # .assets/models layout FaceFusion expects. Base pinned by digest so a moved
 # alpine tag cannot re-run the downloads; one RUN per model scopes a swap to
-# one layer. Release tags per file come from 3.9.2's create_static_model_set in
-# each module.
+# one layer. Release tags per file come from 3.10.1's create_static_model_set
+# in each module.
 # -----------------------------------------------------------------------------
 FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc AS models
 RUN apk add --no-cache wget
@@ -117,7 +117,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     FACEFUSION_PORT=7860 \
     FACEFUSION_LISTEN=127.0.0.1
 
-# Python 3.12: FaceFusion 3.9.2 pins scipy==1.18.1, which requires >=3.12.
+# Python 3.12: FaceFusion 3.10.1 pins scipy==1.18.1, which requires >=3.12.
 # curl for FaceFusion's pre_check, xz for the FFmpeg archive below, libGL and
 # glib for OpenCV. openssh-server is the only way into the pod; host keys are
 # deleted so every pod generates its own at boot.
@@ -136,7 +136,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # FFmpeg 8.1. Ubuntu 22.04's ffmpeg 4.4 lacks `-fps_mode` (5.1+), which
-# FaceFusion 3.9.2 passes to every frame reader: on 4.4 every read is empty,
+# FaceFusion 3.10.1 passes to every frame reader: on 4.4 every read is empty,
 # the preview stays blank and every output frame is a black placeholder. Its
 # HDR tone-map for HLG/PQ sources also needs a modern build. The check runs
 # FaceFusion's reader command shape on a test source. BtbN's linux64-gpl build
@@ -174,7 +174,7 @@ RUN curl -fsSL -o /usr/local/bin/cloudflared \
 # FaceFusion at its release tag. The requirements below are hand-pinned for
 # this version: bump FACEFUSION_VERSION and re-pin them together (diff the new
 # requirements.txt and installer.py).
-ARG FACEFUSION_VERSION=3.9.2
+ARG FACEFUSION_VERSION=3.10.1
 RUN git clone --depth 1 --branch "${FACEFUSION_VERSION}" \
         https://github.com/facefusion/facefusion.git /workspace/facefusion \
     && rm -rf /workspace/facefusion/.git
@@ -185,18 +185,18 @@ RUN grep -q "'version': '${FACEFUSION_VERSION}'" facefusion/metadata.py
 # installs pip3, no `pip` shim) and ignores pip's exit code, so a failed
 # install would ship an image that crash-loops at pod start.
 #
-# 3.9.2's requirements.txt verbatim except onnxruntime, swapped for the CUDA 13
+# 3.10.1's requirements.txt verbatim except onnxruntime, swapped for the CUDA 13
 # GPU wheel (installer.py's cuda@13 pin). FaceFusion treats onnxruntime
 # 1.25.1-1.29 on CUDA as leaking the memory arena (inference_manager.py).
 RUN python3 -m pip install \
         gradio-rangeslider==0.0.8 \
         gradio==5.50.0 \
-        numpy==2.5.4 \
+        numpy==2.5.5 \
         onnx==1.23.2 \
-        opencv-python-headless==5.0.0.93 \
+        opencv-python-headless==5.1.0.95 \
         tqdm==4.70.1 \
         scipy==1.18.1 \
-        onnxruntime-gpu==1.31.0
+        onnxruntime-gpu==1.32.0
 
 # Fail the build, not a billed pod, if the ONNX/CUDA stack is incoherent: the
 # CUDA provider is registered (the GPU wheel
