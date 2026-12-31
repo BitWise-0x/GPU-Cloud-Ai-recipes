@@ -140,9 +140,9 @@ measured results):
 `face_detector_angles` rotates the frame in-plane: it finds tilted or
 upside-down heads, not profiles. Each angle is a full detector pass.
 
-The tracker fills frames where detection missed, up to
-`2 x target-frame-amount - 1` frames. It does not smooth detected faces or
-fix a reference mismatch.
+The tracker fills a gap of up to `target-frame-amount` missed frames whole, and
+at most the middle of a longer one. It does not smooth detected faces or fix a
+reference mismatch.
 
 `--reference-face-distance` is `1 - cosine similarity` scaled to 0..1:
 higher is more lenient. `one` and `many` selector modes check gender, race
